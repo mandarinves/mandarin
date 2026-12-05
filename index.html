@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Сколько вы весите в мандаринах</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--o:#f28c00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:20px 16px 28px;font-family:system-ui,-apple-system,sans-serif;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#111);text-align:center}
+h1{font-size:1.25em;margin:4px 0 4px}
+.hint{color:var(--tg-theme-hint-color,#888);font-size:.9em}
+.kg{font-size:1.4em;margin:22px 0 6px}
+.kg b{font-size:1.5em}
+input[type=range]{width:100%;height:36px;accent-color:var(--o);margin:0}
+.minmax{display:flex;justify-content:space-between;color:var(--tg-theme-hint-color,#888);font-size:.8em}
+.big{font-size:3.4em;font-weight:800;color:var(--o);line-height:1.1;margin-top:22px;transition:transform .12s}
+.big.pop{transform:scale(1.05)}
+.unit{font-size:1.1em;color:var(--tg-theme-hint-color,#888);min-height:1.4em}
+#g{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:22px auto 0;max-width:420px;min-height:120px;align-content:flex-start}
+.m{width:30px;height:30px;border-radius:50%;background:var(--o);position:relative;box-shadow:inset -4px -4px 0 rgba(0,0,0,.12)}
+.m:after{content:"";position:absolute;top:-2px;left:11px;width:8px;height:6px;background:#3a9a3a;border-radius:0 7px 0 7px}
+</style></head><body>
+<h1>🍊 Сколько вы весите в мандаринах?</h1>
+<div class="hint">Двигайте ползунок. 1 мандарин = 80 г</div>
+<div class="kg"><b id="kg"></b> кг</div>
+<input type="range" id="r" min="20" max="200" step="1" value="70">
+<div class="minmax"><span>20 кг</span><span>200 кг</span></div>
+<div class="big" id="n"></div>
+<div class="unit" id="s"></div>
+<div id="g"></div>
+<script>
+var tg=window.Telegram&&Telegram.WebApp;
+if(tg){tg.ready();tg.expand();}
+var M=0.08,r=document.getElementById('r'),g=document.getElementById('g'),els=[],last=0;
+for(var i=0;i<60;i++){var d=document.createElement('div');d.className='m';g.appendChild(d);els.push(d);}
+function fmt(x){return String(x).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');}
+function plural(n){var a=n%100,b=n%10;if(a>10&&a<20)return'мандаринов';if(b==1)return'мандарин';if(b>1&&b<5)return'мандарина';return'мандаринов';}
+function render(){
+ var v=+r.value,n=Math.round(v/M);
+ document.getElementById('kg').textContent=v;
+ var big=document.getElementById('n');big.textContent=fmt(n);
+ document.getElementById('s').textContent=plural(n);
+ var shown=Math.min(60,Math.ceil(n/Math.max(1,Math.ceil(n/60))));
+ for(var i=0;i<60;i++)els[i].style.display=i<shown?'block':'none';
+ if(tg&&tg.HapticFeedback&&v%5==0&&v!==last)tg.HapticFeedback.selectionChanged();
+ last=v;
+}
+r.addEventListener('input',render);
+render();
+</script></body></html>
